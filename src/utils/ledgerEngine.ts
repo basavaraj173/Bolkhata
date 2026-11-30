@@ -272,6 +272,18 @@ export function formatINR(amount: number): string {
   }).format(Math.round(amount));
 }
 
+export function escapeCsvCell(val: string | number | undefined): string {
+  let str = val === undefined || val === null ? '' : String(val);
+  // Neutralize spreadsheet formula injection (=, +, -, @)
+  if (/^[=+\-@]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 export function exportLedgerToCSV(
   transactions: Transaction[],
   customers: Customer[]
@@ -295,14 +307,6 @@ export function exportLedgerToCSV(
     'Status',
     'Input Source',
   ];
-
-  const escapeCsv = (val: string | number | undefined) => {
-    const str = val === undefined || val === null ? '' : String(val);
-    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-  };
 
   const rows = transactions.map((tx) => {
     const cust = custMap.get(tx.customerId);
@@ -329,7 +333,7 @@ export function exportLedgerToCSV(
       status,
       tx.transcriptSource ?? 'System',
     ]
-      .map(escapeCsv)
+      .map(escapeCsvCell)
       .join(',');
   });
 
