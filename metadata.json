@@ -1,0 +1,6 @@
+{
+  "name": "BolKhata",
+  "description": "Voice-first kirana shop ledger in Hindi, Hinglish, Tamil, Bengali, and Marathi with append-only accounting.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}
